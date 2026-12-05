@@ -27,7 +27,7 @@ namespace TqkLibrary.WinApi
             { '{', 219 },
             { '|', 220 },
             { '}', 221 },
-            { '?', PInvoke.VK_DIVIDE },
+            { '?', 0xBF },//VK_OEM_2
         };
         static readonly IReadOnlyDictionary<char, int> map_chars = new Dictionary<char, int>()
         {
@@ -38,7 +38,7 @@ namespace TqkLibrary.WinApi
             { '[', 219 },
             { '\\', 220 },
             { ']', 221 },
-            { '/', PInvoke.VK_DIVIDE },
+            { '/', 0xBF },//VK_OEM_2
         };
 
 
@@ -54,13 +54,14 @@ namespace TqkLibrary.WinApi
             bool isCaplock = GetKeyState(PInvoke.VK_CAPITAL).IsToggled;
             int key = 0;
 
-            if (97 <= chr && chr <= 122)// A-Z
+            if (97 <= chr && chr <= 122)// a-z
             {
-                if (!isCaplock) isShift = true;
+                isShift = isCaplock;
                 key = chr - ('a' - 'A');
             }
-            else if (65 <= chr && chr <= 90)//a-z
+            else if (65 <= chr && chr <= 90)// A-Z
             {
+                isShift = !isCaplock;
                 key = chr;
             }
             else if (48 <= chr && chr <= 57)//0-9
@@ -89,11 +90,11 @@ namespace TqkLibrary.WinApi
                 }
             }
             HWND hwnd = (HWND)windowHandle;
-            PInvoke.SendMessage(hwnd, PInvoke.WM_KEYDOWN, new WPARAM((uint)key), IntPtr.Zero);
             if (isShift) PInvoke.SendMessage(hwnd, PInvoke.WM_KEYDOWN, new WPARAM(PInvoke.VK_SHIFT), IntPtr.Zero);
+            PInvoke.SendMessage(hwnd, PInvoke.WM_KEYDOWN, new WPARAM((uint)key), IntPtr.Zero);
             PInvoke.SendMessage(hwnd, PInvoke.WM_CHAR, new WPARAM((uint)chr), IntPtr.Zero);
             PInvoke.SendMessage(hwnd, PInvoke.WM_KEYUP, new WPARAM((uint)key), IntPtr.Zero);
-            if (isShift) PInvoke.SendMessage(hwnd, PInvoke.WM_KEYDOWN, new WPARAM(PInvoke.VK_SHIFT), IntPtr.Zero);
+            if (isShift) PInvoke.SendMessage(hwnd, PInvoke.WM_KEYUP, new WPARAM(PInvoke.VK_SHIFT), IntPtr.Zero);
         }
 
 

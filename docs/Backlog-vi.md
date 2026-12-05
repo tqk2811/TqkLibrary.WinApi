@@ -23,13 +23,6 @@ Mục `[Cao]` xếp đầu. Xử lý xong mục nào thì xoá mục đó trong 
 - **Vì sao**: theo hợp đồng Active Scripting, host phải gọi `Close` để phá vòng tham chiếu; không gọi thì rò engine cùng các object .NET đã đưa vào `SetNamedItem`. Kèm theo đó, `IntPtr dispatch` lấy từ `GetScriptDispatch` không được `Marshal.Release` (`ScriptEngine.cs:628,645`) nên mỗi lần `Parse`/`Eval` rò thêm một tham chiếu COM.
 - **Ngày ghi**: 2026-11-30.
 
-### [Vừa] `SendCharAsKey` đảo ngược Shift cho chữ cái và không bao giờ nhả Shift
-
-- **Vấn đề**: nhánh `97..122` (chữ thường) bật Shift khi CapsLock tắt, nhánh `65..90` (chữ hoa) không bao giờ bật Shift (comment cũng ghi ngược A-Z/a-z). Shift được gửi `WM_KEYDOWN` sau phím chính, và dòng "nhả" Shift lại gửi `WM_KEYDOWN` lần nữa thay vì `WM_KEYUP`. `'/'` và `'?'` map vào `VK_DIVIDE` (phím `/` của numpad) thay vì `VK_OEM_2` (`0xBF`).
-- **Vị trí**: `TqkLibrary.WinApi/Extensions.Keyboard.cs:57-65`, `:92-96`, `:30`, `:41`.
-- **Vì sao**: app đích đọc `WM_KEYDOWN`/trạng thái Shift sẽ nhận sai hoa/thường và kẹt Shift. Sửa: Shift khi (chữ hoa XOR CapsLock), gửi Shift down trước phím, Shift up bằng `WM_KEYUP`, dùng `VK_OEM_2`.
-- **Ngày ghi**: 2026-11-30.
-
 ### [Vừa] `Extensions.Resize` chỉ đổi kích thước khi cả rộng lẫn cao đều khác, và đổi Z-order
 
 - **Vấn đề**: điều kiện `size.Width != width && size.Height != height` nên chỉ khác một chiều thì bỏ qua mà vẫn trả `true`. `SetWindowPos` truyền `hWndInsertAfter = default` (`HWND_TOP`) mà không có `SWP_NOZORDER`/`SWP_NOMOVE`.
