@@ -2,13 +2,6 @@
 
 Mục `[Cao]` xếp đầu. Xử lý xong mục nào thì xoá mục đó trong cùng commit với bản sửa.
 
-### [Vừa] `RegisterSchemeUri.Register` so tên scheme phân biệt hoa thường nên ghi đè handler của app khác
-
-- **Vấn đề**: kiểm tồn tại bằng `x.Equals(scheme)` (phân biệt hoa thường), trong khi key registry không phân biệt. Gọi với `"MyApp"` khi đã có `"myapp"` thì kiểm tra bị lọt, `CreateSubKey` mở lại key cũ và ghi đè `shell\open\command`. Thêm nữa, command được ghi đúng nguyên `exePath`: không bọc nháy, không có `"%1"`, nên app không nhận được URI, và đường dẫn có dấu cách sẽ bị Windows tách sai (lỗ hổng unquoted path). Mô tả cũng bị hardcode là `"URL: Foo Protocol"`.
-- **Vị trí**: `TqkLibrary.WinApi/RegisterSchemeUri.cs:24,31,34`, `TqkLibrary.WinApi/RegisterSchemeUri.cs:47`.
-- **Vì sao**: phá handler của ứng dụng khác, và scheme đăng ký xong thì không dùng được với URI có tham số. Nên dùng `OpenSubKey` (không phân biệt hoa thường), ghi `"\"{exePath}\" \"%1\""`, và cân nhắc ghi vào `HKCU\Software\Classes` (không cần quyền admin).
-- **Ngày ghi**: 2026-11-30.
-
 ### [Vừa] `SendWmTouch` truyền con trỏ `TOUCHINPUT` vào `WM_TOUCH`, không đúng hợp đồng của API
 
 - **Vấn đề**: `lParam` của `WM_TOUCH` phải là handle `HTOUCHINPUT` để bên nhận gọi `GetTouchInputInfo`, không phải con trỏ tới struct `TOUCHINPUT`. Hơn nữa con trỏ này nằm trong bộ nhớ của process gọi, process khác không đọc được.
@@ -23,11 +16,11 @@ Mục `[Cao]` xếp đầu. Xử lý xong mục nào thì xoá mục đó trong 
 - **Vì sao**: theo hợp đồng Active Scripting, host phải gọi `Close` để phá vòng tham chiếu; không gọi thì rò engine cùng các object .NET đã đưa vào `SetNamedItem`. Kèm theo đó, `IntPtr dispatch` lấy từ `GetScriptDispatch` không được `Marshal.Release` (`ScriptEngine.cs:628,645`) nên mỗi lần `Parse`/`Eval` rò thêm một tham chiếu COM.
 - **Ngày ghi**: 2026-11-30.
 
-### [Vừa] `RegisterSchemeUri.Register` ghi lệnh mở không có `"%1"` và không quote đường dẫn
+### [Vừa] `RegisterSchemeUri.Register` hardcode mô tả và ghi vào HKCR (cần quyền admin)
 
-- **Vấn đề**: `shell\open\command` được đặt bằng đúng `exePath`, không có `"%1"` nên app không nhận URI; đường dẫn có dấu cách không được bọc nháy. Mô tả cũng là chuỗi mẫu `"URL: Foo Protocol"`.
-- **Vị trí**: `TqkLibrary.WinApi/RegisterSchemeUri.cs:31-34`.
-- **Vì sao**: scheme đăng ký xong mở app nhưng mất tham số URI; đường dẫn có cách có thể chạy nhầm file. Sửa: ghi `"<exePath>" "%1"`, cho truyền mô tả.
+- **Vấn đề**: mô tả scheme luôn là chuỗi mẫu `"URL: Foo Protocol"`; key ghi vào `HKEY_CLASSES_ROOT` nên cần quyền admin. (Phần so tên phân biệt hoa thường và thiếu `"%1"`/quote đã sửa 2026-12-06.)
+- **Vị trí**: `TqkLibrary.WinApi/RegisterSchemeUri.cs:32`, `:28`.
+- **Vì sao**: cần đổi API công khai (thêm tham số mô tả, tuỳ chọn ghi `HKCU\Software\Classes`), chờ user quyết.
 - **Ngày ghi**: 2026-11-30.
 
 ### [Thấp] `GetProcessHandle` mở handle cho phép kế thừa
