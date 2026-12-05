@@ -21,7 +21,7 @@
         /// <summary>
         /// 
         /// </summary>
-        public bool IsDown { get { return (Val >> 8 & 0x1) == 0x1; } }
+        public bool IsDown { get { return (Val & 0x8000) != 0; } }
         /// <summary>
         /// 
         /// </summary>

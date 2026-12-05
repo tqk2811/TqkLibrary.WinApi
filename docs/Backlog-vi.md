@@ -23,13 +23,6 @@ Mục `[Cao]` xếp đầu. Xử lý xong mục nào thì xoá mục đó trong 
 - **Vì sao**: theo hợp đồng Active Scripting, host phải gọi `Close` để phá vòng tham chiếu; không gọi thì rò engine cùng các object .NET đã đưa vào `SetNamedItem`. Kèm theo đó, `IntPtr dispatch` lấy từ `GetScriptDispatch` không được `Marshal.Release` (`ScriptEngine.cs:628,645`) nên mỗi lần `Parse`/`Eval` rò thêm một tham chiếu COM.
 - **Ngày ghi**: 2026-11-30.
 
-### [Vừa] `KeyState.IsDown` kiểm sai bit
-
-- **Vấn đề**: `GetKeyState` báo phím đang nhấn bằng bit cao (`0x8000`), nhưng code kiểm `(Val >> 8 & 0x1)` tức bit 8.
-- **Vị trí**: `TqkLibrary.WinApi/Structs/KeyState.cs:24`.
-- **Vì sao**: `IsDown` gần như luôn `false`. Sửa: `Val < 0` hoặc `(Val & 0x8000) != 0`.
-- **Ngày ghi**: 2026-11-30.
-
 ### [Vừa] `SendCharAsKey` đảo ngược Shift cho chữ cái và không bao giờ nhả Shift
 
 - **Vấn đề**: nhánh `97..122` (chữ thường) bật Shift khi CapsLock tắt, nhánh `65..90` (chữ hoa) không bao giờ bật Shift (comment cũng ghi ngược A-Z/a-z). Shift được gửi `WM_KEYDOWN` sau phím chính, và dòng "nhả" Shift lại gửi `WM_KEYDOWN` lần nữa thay vì `WM_KEYUP`. `'/'` và `'?'` map vào `VK_DIVIDE` (phím `/` của numpad) thay vì `VK_OEM_2` (`0xBF`).
