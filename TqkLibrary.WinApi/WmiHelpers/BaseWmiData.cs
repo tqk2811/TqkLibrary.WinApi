@@ -32,12 +32,14 @@ namespace TqkLibrary.WinApi.WmiHelpers
                     {
                         if(int.TryParse(match.Groups[2].Value,out int minuteOffset))
                         {
-                            int hour = minuteOffset / 60;
-                            string _hour = minuteOffset >= 0 ? $"+{hour:00}" : hour.ToString("00");
-                            int min = minuteOffset % 60;
+                            // offset am le phut (vd -330, -30): lay tri tuyet doi roi tu them dau
+                            string sign = minuteOffset < 0 ? "-" : "+";
+                            int absOffset = Math.Abs(minuteOffset);
+                            string hour = (absOffset / 60).ToString("00", System.Globalization.CultureInfo.InvariantCulture);
+                            string min = (absOffset % 60).ToString("00", System.Globalization.CultureInfo.InvariantCulture);
 
                             if(DateTime.TryParseExact(
-                                $"{match.Groups[1].Value}{_hour}:{min:00}",
+                                $"{match.Groups[1].Value}{sign}{hour}:{min}",
                                 "yyyyMMddHHmmss.ffffffzzz",
                                 System.Globalization.CultureInfo.InvariantCulture,
                                 System.Globalization.DateTimeStyles.None,

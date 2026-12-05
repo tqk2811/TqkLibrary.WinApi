@@ -78,7 +78,10 @@ namespace TqkLibrary.WinApi.WmiHelpers
                 foreach (ManagementObject mo in moCollection.OfType<ManagementObject>())
                 {
                     T t = new T();
-                    t.Parse(mo);
+                    using (mo)
+                    {
+                        t.Parse(mo);
+                    }
                     yield return t;
                 }
             }
