@@ -1,5 +1,8 @@
 ﻿//https://github.com/justcoding121/windows-user-action-hook
 using System;
+using System.Collections.Concurrent;
+using System.ComponentModel;
+using System.Threading;
 
 namespace TqkLibrary.WinApi.HookEvents
 {
@@ -61,6 +64,39 @@ namespace TqkLibrary.WinApi.HookEvents
                !_windowsHookExHandle.IsInvalid)
                 _windowsHookExHandle.Dispose();
             _windowsHookExHandle = null;
+        }
+
+        internal void SetWindowsHookExHandle(UnhookWindowsHookExSafeHandle handle)
+        {
+            if (handle.IsInvalid)
+            {
+                int error = System.Runtime.InteropServices.Marshal.GetLastWin32Error();
+                handle.Dispose();
+                throw new Win32Exception(error);
+            }
+            WindowsHookExHandle = handle;
+        }
+
+        // Su kien duoc day qua mot hang doi va xu ly tuan tu (mot consumer tai mot thoi diem)
+        // de handler nhan dung thu tu va khong bi goi song song.
+        private readonly ConcurrentQueue<Action> _pendingEvents = new ConcurrentQueue<Action>();
+        private int _isDraining = 0;
+        internal void EnqueueEvent(Action action)
+        {
+            _pendingEvents.Enqueue(action);
+            if (Interlocked.CompareExchange(ref _isDraining, 1, 0) == 0)
+                ThreadPool.QueueUserWorkItem(_ => DrainEvents());
+        }
+        private void DrainEvents()
+        {
+            while (true)
+            {
+                while (_pendingEvents.TryDequeue(out Action? action))
+                    action();
+                Volatile.Write(ref _isDraining, 0);
+                if (_pendingEvents.IsEmpty || Interlocked.CompareExchange(ref _isDraining, 1, 0) != 0)
+                    return;
+            }
         }
 
         /// <summary>

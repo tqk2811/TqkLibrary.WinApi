@@ -23,13 +23,6 @@ Mục `[Cao]` xếp đầu. Xử lý xong mục nào thì xoá mục đó trong 
 - **Vì sao**: theo hợp đồng Active Scripting, host phải gọi `Close` để phá vòng tham chiếu; không gọi thì rò engine cùng các object .NET đã đưa vào `SetNamedItem`. Kèm theo đó, `IntPtr dispatch` lấy từ `GetScriptDispatch` không được `Marshal.Release` (`ScriptEngine.cs:628,645`) nên mỗi lần `Parse`/`Eval` rò thêm một tham chiếu COM.
 - **Ngày ghi**: 2026-11-30.
 
-### [Vừa] Hook không báo lỗi khi `SetWindowsHookEx` thất bại và sự kiện có thể tới sai thứ tự
-
-- **Vấn đề**: `SetupHook` gán thẳng kết quả `SetWindowsHookEx` vào `WindowsHookExHandle` mà không kiểm `IsInvalid`/`GetLastWin32Error`; handle invalid khác null nên các lần `SetupHook` sau cũng không thử lại. Mỗi sự kiện được `ThreadPool.QueueUserWorkItem` riêng nên `KeyDown`/`KeyUp`, `LBUTTONDOWN`/`MOUSEMOVE` có thể tới handler đảo thứ tự và song song.
-- **Vị trí**: `TqkLibrary.WinApi/HookEvents/MouseHook.cs:55-66`, `:78-84`; `TqkLibrary.WinApi/HookEvents/KeyboardHook.cs:54-65`, `:87-91`.
-- **Vì sao**: hook im lặng không chạy; logic phụ thuộc thứ tự (combo phím, kéo chuột) sai ngẫu nhiên. Sửa: ném `Win32Exception` khi handle invalid; đẩy sự kiện qua một queue/channel tuần tự (một consumer).
-- **Ngày ghi**: 2026-11-30.
-
 ### [Vừa] `WindowHelper.Title` dùng `SendMessage(WM_GETTEXT)` không timeout, treo nếu cửa sổ đích bị treo
 
 - **Vấn đề**: khi `GetWindowText` trả 0, code gửi `WM_GETTEXTLENGTH`/`WM_GETTEXT` bằng `SendMessage` đồng bộ tới cửa sổ có thể thuộc process khác. `ToString()` và `IsAltTabWindow`/`AllAltTabWindows` đều gọi `Title`.

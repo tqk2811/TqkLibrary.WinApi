@@ -56,12 +56,12 @@ namespace TqkLibrary.WinApi.HookEvents
             if (WindowsHookExHandle is null)
             {
                 using FreeLibrarySafeHandle freeLibrarySafeHandle = BaseHook.GetUser32Module();
-                WindowsHookExHandle = PInvoke.SetWindowsHookEx(
+                SetWindowsHookExHandle(PInvoke.SetWindowsHookEx(
                     WINDOWS_HOOK_ID.WH_KEYBOARD_LL,
                     _hookCallback,
                     freeLibrarySafeHandle,
                     0
-                    );
+                    ));
             }
         }
 
@@ -86,7 +86,7 @@ namespace TqkLibrary.WinApi.HookEvents
             {
                 // lParam (KBDLLHOOKSTRUCT*) is only valid during this callback: read vkCode before queueing.
                 int virtualKeyCode = Marshal.ReadInt32(lParam);
-                ThreadPool.QueueUserWorkItem((o) => KeyboardAction?.Invoke(this, new RawKeyboardEventArgs()
+                EnqueueEvent(() => KeyboardAction?.Invoke(this, new RawKeyboardEventArgs()
                 {
                     Message = wParam,
                     VirtualKeyCode = virtualKeyCode,

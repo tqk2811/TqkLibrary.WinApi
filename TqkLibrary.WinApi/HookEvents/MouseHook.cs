@@ -55,12 +55,12 @@ namespace TqkLibrary.WinApi.HookEvents
             if (WindowsHookExHandle is null)
             {
                 using FreeLibrarySafeHandle freeLibrarySafeHandle = BaseHook.GetUser32Module();
-                WindowsHookExHandle = PInvoke.SetWindowsHookEx(
+                SetWindowsHookExHandle(PInvoke.SetWindowsHookEx(
                     WINDOWS_HOOK_ID.WH_MOUSE_LL,
                     _hookCallback,
                     freeLibrarySafeHandle,
                     0
-                    );
+                    ));
             }
         }
 
@@ -76,7 +76,7 @@ namespace TqkLibrary.WinApi.HookEvents
             if (MouseAction is not null && nCode >= 0)
             {
                 MSLLHOOKSTRUCT hookStruct = (MSLLHOOKSTRUCT)Marshal.PtrToStructure(lParam, typeof(MSLLHOOKSTRUCT));
-                ThreadPool.QueueUserWorkItem((o) => MouseAction?.Invoke(this, new RawMouseEventArgs()
+                EnqueueEvent(() => MouseAction?.Invoke(this, new RawMouseEventArgs()
                 {
                     Message = wParam,
                     Point = new Point(hookStruct.pt.X, hookStruct.pt.Y),
