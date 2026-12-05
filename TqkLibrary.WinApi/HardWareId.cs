@@ -15,9 +15,9 @@ namespace TqkLibrary.WinApi
         /// <returns></returns>
         public static string? GetVolumeSerialNumber()
         {
-            ManagementObject dsk = new ManagementObject("win32_logicaldisk.deviceid=\"c:\"");
+            using ManagementObject dsk = new ManagementObject("win32_logicaldisk.deviceid=\"c:\"");
             dsk.Get();
-            return dsk["VolumeSerialNumber"].ToString();
+            return dsk["VolumeSerialNumber"]?.ToString();
         }
         /// <summary>
         /// 
@@ -25,13 +25,7 @@ namespace TqkLibrary.WinApi
         /// <returns></returns>
         public static string? GetProcessorID()
         {
-            var mbs = new ManagementObjectSearcher("Select ProcessorId From Win32_processor");
-            ManagementObjectCollection mbsList = mbs.Get();
-            foreach (ManagementObject mo in mbsList)
-            {
-                return mo["ProcessorId"].ToString();
-            }
-            return string.Empty;
+            return GetFirstProperty("Select ProcessorId From Win32_processor", "ProcessorId");
         }
         /// <summary>
         /// 
@@ -39,13 +33,27 @@ namespace TqkLibrary.WinApi
         /// <returns></returns>
         public static string? GetMainboardSerial()
         {
-            var mbs = new ManagementObjectSearcher("Select SerialNumber From Win32_BaseBoard");
-            ManagementObjectCollection mbsList = mbs.Get();
-            foreach (ManagementObject mo in mbsList)
+            return GetFirstProperty("Select SerialNumber From Win32_BaseBoard", "SerialNumber");
+        }
+
+        static string? GetFirstProperty(string query, string propertyName)
+        {
+            using ManagementObjectSearcher mbs = new ManagementObjectSearcher(query);
+            using ManagementObjectCollection mbsList = mbs.Get();
+            string? result = string.Empty;
+            bool found = false;
+            foreach (ManagementBaseObject mo in mbsList)
             {
-                return mo["SerialNumber"].ToString();
+                using (mo)
+                {
+                    if (!found)
+                    {
+                        result = mo[propertyName]?.ToString();
+                        found = true;
+                    }
+                }
             }
-            return string.Empty;
+            return result;
         }
         /// <summary>
         /// 

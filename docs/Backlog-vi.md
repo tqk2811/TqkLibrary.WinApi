@@ -23,11 +23,11 @@ Mục `[Cao]` xếp đầu. Xử lý xong mục nào thì xoá mục đó trong 
 - **Vì sao**: cần đổi API công khai (thêm tham số mô tả, tuỳ chọn ghi `HKCU\Software\Classes`), chờ user quyết.
 - **Ngày ghi**: 2026-11-30.
 
-### [Thấp] `HardWareId` không dispose object WMI và NRE khi thuộc tính null
+### [Thấp] `HardWareId.GetVolumeSerialNumber` hardcode ổ `c:`
 
-- **Vấn đề**: `ManagementObject`/`ManagementObjectSearcher`/`ManagementObjectCollection` không được dispose. `dsk["VolumeSerialNumber"].ToString()` và `mo["SerialNumber"].ToString()` ném `NullReferenceException` khi WMI trả null (máy ảo hay gặp `SerialNumber` null). Ổ `c:` cũng bị hardcode.
-- **Vị trí**: `TqkLibrary.WinApi/HardWareId.cs:18-49`.
-- **Vì sao**: kiểu trả về đã là `string?` nhưng thực tế vẫn ném lỗi; rò COM object WMI.
+- **Vấn đề**: luôn đọc serial của ổ `c:` (máy cài Windows ở ổ khác thì trả null). Phần dispose WMI và NRE khi thuộc tính null đã sửa 2026-12-06.
+- **Vị trí**: `TqkLibrary.WinApi/HardWareId.cs:18`.
+- **Vì sao**: cần quyết có thêm tham số ổ (đổi API) hay lấy ổ hệ thống (`Environment.SystemDirectory`), đổi giá trị trả về trên máy đang dùng.
 - **Ngày ghi**: 2026-11-30.
 
 ### [Thấp] File chỉ còn code comment
