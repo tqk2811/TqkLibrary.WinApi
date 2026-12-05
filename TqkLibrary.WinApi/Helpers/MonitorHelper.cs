@@ -92,18 +92,22 @@ namespace TqkLibrary.WinApi.Helpers
         /// <returns></returns>
         public static (Size, Point) GetLocationApp(int position, int rows = 2, int cols = 2, float? appScale = null, bool isChrome = false)
         {
-            var monitors = MonitorHelper.HMonitors.ToList();
-            var monitorsInfo = monitors.GetMonitorsInfo().ToList();
+            // lay cap (info, scale) theo tung HMONITOR de chi so khong bi lech khi mot man hinh loi
+            var screens = MonitorHelper.HMonitors
+                .Select(x => (Info: new[] { x }.GetMonitorsInfo().Cast<MONITORINFO?>().FirstOrDefault(), Monitor: x))
+                .Where(x => x.Info.HasValue)
+                .Select(x => (Info: x.Info!.Value, Scale: new[] { x.Monitor }.GetMonitorsScale().DefaultIfEmpty(1.0f).First()))
+                .ToList();
+            if (screens.Count == 0)
+                throw new InvalidOperationException("No monitor found");
 
-            int screenIndex = position / (rows * cols) % monitors.Count();
+            int screenIndex = position / (rows * cols) % screens.Count;
             int locationInScreen = position % (rows * cols);
             int x_location_InScreen = locationInScreen % cols;
             int y_location_InScreen = locationInScreen / cols;
 
-            var monitorsScale = monitors.GetMonitorsScale().ToList();
-            var screenInfo = monitorsInfo.Skip(screenIndex).First();
-
-            var screenScale = monitorsScale.Skip(screenIndex).First();
+            var screenInfo = screens[screenIndex].Info;
+            var screenScale = screens[screenIndex].Scale;
             float _appScale = appScale.HasValue ? appScale.Value : screenScale;
 
 
