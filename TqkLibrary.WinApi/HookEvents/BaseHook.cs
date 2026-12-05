@@ -91,9 +91,16 @@ namespace TqkLibrary.WinApi.HookEvents
         {
             while (true)
             {
-                while (_pendingEvents.TryDequeue(out Action? action))
-                    action();
-                Volatile.Write(ref _isDraining, 0);
+                try
+                {
+                    while (_pendingEvents.TryDequeue(out Action? action))
+                        action();
+                }
+                finally
+                {
+                    // nha co ke ca khi handler nem exception de co khong bi ket.
+                    Volatile.Write(ref _isDraining, 0);
+                }
                 if (_pendingEvents.IsEmpty || Interlocked.CompareExchange(ref _isDraining, 1, 0) != 0)
                     return;
             }
