@@ -23,13 +23,6 @@ Mục `[Cao]` xếp đầu. Xử lý xong mục nào thì xoá mục đó trong 
 - **Vì sao**: theo hợp đồng Active Scripting, host phải gọi `Close` để phá vòng tham chiếu; không gọi thì rò engine cùng các object .NET đã đưa vào `SetNamedItem`. Kèm theo đó, `IntPtr dispatch` lấy từ `GetScriptDispatch` không được `Marshal.Release` (`ScriptEngine.cs:628,645`) nên mỗi lần `Parse`/`Eval` rò thêm một tham chiếu COM.
 - **Ngày ghi**: 2026-11-30.
 
-### [Vừa] `ControlTouchSwipeAsync` chia cho 0 khi `duration < step`
-
-- **Vấn đề**: `times = duration / step` không chặn dưới, rồi `(to.X - from.X) / times`. Ngoài ra bước nguyên bị làm tròn về 0 khi `times` lớn hơn quãng dịch (bản chuột `ControlLSwipeAsync` đã sửa bằng `Math.Max(1, ...)` và nhân trước chia sau).
-- **Vị trí**: `TqkLibrary.WinApi/Extensions.Touch.cs:92-103`.
-- **Vì sao**: `DivideByZeroException`; swipe ngắn đứng yên rồi nhảy ở bước cuối. Sửa: làm giống `Extensions.Mouse.cs:43-55`.
-- **Ngày ghi**: 2026-11-30.
-
 ### [Vừa] Hook không báo lỗi khi `SetWindowsHookEx` thất bại và sự kiện có thể tới sai thứ tự
 
 - **Vấn đề**: `SetupHook` gán thẳng kết quả `SetWindowsHookEx` vào `WindowsHookExHandle` mà không kiểm `IsInvalid`/`GetLastWin32Error`; handle invalid khác null nên các lần `SetupHook` sau cũng không thử lại. Mỗi sự kiện được `ThreadPool.QueueUserWorkItem` riêng nên `KeyDown`/`KeyUp`, `LBUTTONDOWN`/`MOUSEMOVE` có thể tới handler đảo thứ tự và song song.

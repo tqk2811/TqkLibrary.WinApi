@@ -89,9 +89,7 @@ namespace TqkLibrary.WinApi
             System.Drawing.Point from, System.Drawing.Point to,
             int duration = 500, int step = 10, CancellationToken cancellationToken = default)
         {
-            int times = duration / step;
-            int x_step = (to.X - from.X) / times;
-            int y_step = (to.Y - from.Y) / times;
+            int times = Math.Max(1, duration / step);
 
             try
             {
@@ -99,7 +97,10 @@ namespace TqkLibrary.WinApi
                 for (int i = 1; i < times; i++)
                 {
                     await Task.Delay(step, cancellationToken);
-                    System.Drawing.Point p = new System.Drawing.Point(from.X + i * x_step, from.Y + i * y_step);
+                    // nhân trước rồi chia: tránh quãng dịch mỗi bước bị làm tròn về 0 khi times > số pixel cần dịch
+                    System.Drawing.Point p = new System.Drawing.Point(
+                        from.X + (to.X - from.X) * i / times,
+                        from.Y + (to.Y - from.Y) * i / times);
                     SendWmTouch(windowHandle, p, TOUCHEVENTF_MOVE | TOUCHEVENTF_PRIMARY | TOUCHEVENTF_INRANGE);
                 }
                 await Task.Delay(step, cancellationToken);
