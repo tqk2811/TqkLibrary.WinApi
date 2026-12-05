@@ -84,10 +84,12 @@ namespace TqkLibrary.WinApi.HookEvents
                 )
             )
             {
+                // lParam (KBDLLHOOKSTRUCT*) is only valid during this callback: read vkCode before queueing.
+                int virtualKeyCode = Marshal.ReadInt32(lParam);
                 ThreadPool.QueueUserWorkItem((o) => KeyboardAction?.Invoke(this, new RawKeyboardEventArgs()
                 {
                     Message = wParam,
-                    VirtualKeyCode = Marshal.ReadInt32(lParam),
+                    VirtualKeyCode = virtualKeyCode,
                 }));
             }
             return base.HookCallback(nCode, wParam, lParam);

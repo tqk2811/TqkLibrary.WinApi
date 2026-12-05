@@ -2,13 +2,6 @@
 
 Mục `[Cao]` xếp đầu. Xử lý xong mục nào thì xoá mục đó trong cùng commit với bản sửa.
 
-### [Cao] `KeyboardHook` đọc `lParam` sau khi hook callback đã trả về
-
-- **Vấn đề**: `HookCallback` đẩy việc lên `ThreadPool.QueueUserWorkItem`, và lambda gọi `Marshal.ReadInt32(lParam)` trên thread pool. Con trỏ `KBDLLHOOKSTRUCT` chỉ hợp lệ trong lúc callback đang chạy; lúc lambda chạy thì callback đã gọi `CallNextHookEx` và trả về rồi.
-- **Vị trí**: `TqkLibrary.WinApi/HookEvents/KeyboardHook.cs:87-91`.
-- **Vì sao**: `VirtualKeyCode` có thể ra phím sai hoặc rác, tệ nhất là access violation. `MouseHook` đã làm đúng (chép struct trước khi queue, `MouseHook.cs:78`); keyboard cần đọc `vkCode` ra biến local trước khi queue.
-- **Ngày ghi**: 2026-11-30.
-
 ### [Vừa] `RegisterSchemeUri.Register` so tên scheme phân biệt hoa thường nên ghi đè handler của app khác
 
 - **Vấn đề**: kiểm tồn tại bằng `x.Equals(scheme)` (phân biệt hoa thường), trong khi key registry không phân biệt. Gọi với `"MyApp"` khi đã có `"myapp"` thì kiểm tra bị lọt, `CreateSubKey` mở lại key cũ và ghi đè `shell\open\command`. Thêm nữa, command được ghi đúng nguyên `exePath`: không bọc nháy, không có `"%1"`, nên app không nhận được URI, và đường dẫn có dấu cách sẽ bị Windows tách sai (lỗ hổng unquoted path). Mô tả cũng bị hardcode là `"URL: Foo Protocol"`.
