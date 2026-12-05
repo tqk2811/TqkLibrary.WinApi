@@ -670,7 +670,14 @@ namespace TqkLibrary.WinApi
         {
             // hop dong Active Scripting: host phai Close de engine pha vong tham chieu toi site/named item.
             // Goi truoc khi release: _parse32/_parse64 va _engine dung chung mot RCW.
-            _engine?.Close();
+            // Close co the nem COMException (engine da hong/dang chay): nuot de ReleaseComObject luon chay.
+            try
+            {
+                _engine?.Close();
+            }
+            catch (COMException)
+            {
+            }
 
             if (_parse32 != null)
             {
