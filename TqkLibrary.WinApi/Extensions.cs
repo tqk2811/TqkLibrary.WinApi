@@ -21,13 +21,14 @@ namespace TqkLibrary.WinApi
                 int width = windowRect.right - windowRect.left;
                 int height = windowRect.bottom - windowRect.top;
 
-                if (size.Width != width && size.Height != height)
+                if (size.Width != width || size.Height != height)
                 {
                     return PInvoke.SetWindowPos(
                       (HWND)windowHandle,
                       default,
                       windowRect.left, windowRect.top,
-                      size.Width, size.Height, SET_WINDOW_POS_FLAGS.SWP_SHOWWINDOW);
+                      size.Width, size.Height,
+                      SET_WINDOW_POS_FLAGS.SWP_SHOWWINDOW | SET_WINDOW_POS_FLAGS.SWP_NOZORDER | SET_WINDOW_POS_FLAGS.SWP_NOMOVE | SET_WINDOW_POS_FLAGS.SWP_NOACTIVATE);
                 }
                 return true;
             }
