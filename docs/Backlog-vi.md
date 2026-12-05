@@ -9,13 +9,6 @@ Mục `[Cao]` xếp đầu. Xử lý xong mục nào thì xoá mục đó trong 
 - **Vì sao**: `ControlTouchAsync` gần như không bao giờ tạo được thao tác touch thật trên app đích. Nên dùng `InjectTouchInput`/`InjectSyntheticPointerInput`, hoặc ghi rõ hạn chế này trong doc.
 - **Ngày ghi**: 2026-11-30.
 
-### [Vừa] `ScriptEngine.Dispose` không gọi `IActiveScript.Close`
-
-- **Vấn đề**: `Close()` có khai báo trong interface nhưng không được gọi ở đâu cả. `Dispose` chỉ `ReleaseComObject` engine, trong khi engine vẫn giữ tham chiếu vòng tới `ScriptSite` và các named item.
-- **Vị trí**: `TqkLibrary.WinApi/WindowsScriptEngine/ScriptEngine.cs:62,653-672`.
-- **Vì sao**: theo hợp đồng Active Scripting, host phải gọi `Close` để phá vòng tham chiếu; không gọi thì rò engine cùng các object .NET đã đưa vào `SetNamedItem`. Kèm theo đó, `IntPtr dispatch` lấy từ `GetScriptDispatch` không được `Marshal.Release` (`ScriptEngine.cs:628,645`) nên mỗi lần `Parse`/`Eval` rò thêm một tham chiếu COM.
-- **Ngày ghi**: 2026-11-30.
-
 ### [Vừa] `RegisterSchemeUri.Register` hardcode mô tả và ghi vào HKCR (cần quyền admin)
 
 - **Vấn đề**: mô tả scheme luôn là chuỗi mẫu `"URL: Foo Protocol"`; key ghi vào `HKEY_CLASSES_ROOT` nên cần quyền admin. (Phần so tên phân biệt hoa thường và thiếu `"%1"`/quote đã sửa 2026-12-06.)

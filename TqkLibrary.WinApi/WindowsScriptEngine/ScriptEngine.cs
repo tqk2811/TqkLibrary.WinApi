@@ -626,7 +626,16 @@ namespace TqkLibrary.WinApi
                 if (_parse32 != null)
                 {
                     _engine.GetScriptDispatch(null, out dispatch);
-                    object dp = Marshal.GetObjectForIUnknown(dispatch);
+                    object dp;
+                    try
+                    {
+                        dp = Marshal.GetObjectForIUnknown(dispatch);
+                    }
+                    finally
+                    {
+                        // RCW da tu AddRef, tra tham chieu ma GetScriptDispatch dua ra
+                        Marshal.Release(dispatch);
+                    }
                     try
                     {
                         return dp.GetType().InvokeMember(varName, BindingFlags.GetProperty, null, dp, null);
@@ -643,8 +652,15 @@ namespace TqkLibrary.WinApi
             }
 
             _engine.GetScriptDispatch(null, out dispatch);
-            ParsedScript parsed = new ParsedScript(this, dispatch);
-            return parsed;
+            try
+            {
+                return new ParsedScript(this, dispatch);
+            }
+            finally
+            {
+                // RCW trong ParsedScript da tu AddRef, tra tham chieu ma GetScriptDispatch dua ra
+                Marshal.Release(dispatch);
+            }
         }
 
         /// <summary>
@@ -652,6 +668,10 @@ namespace TqkLibrary.WinApi
         /// </summary>
         public void Dispose()
         {
+            // hop dong Active Scripting: host phai Close de engine pha vong tham chieu toi site/named item.
+            // Goi truoc khi release: _parse32/_parse64 va _engine dung chung mot RCW.
+            _engine?.Close();
+
             if (_parse32 != null)
             {
                 Marshal.ReleaseComObject(_parse32);
