@@ -44,13 +44,6 @@ Mục `[Cao]` xếp đầu. Xử lý xong mục nào thì xoá mục đó trong 
 - **Vì sao**: các phần thuần logic (`ScriptEngine.Eval`, `RegisterSchemeUri` trên HKCU, `BaseWmiDataQueryHelper`) test được mà không cần UI.
 - **Ngày ghi**: 2026-11-30.
 
-### [Thấp] `Capture(BitBlt)` xoá bitmap còn đang được select vào DC khi BitBlt lỗi
-
-- **Vấn đề**: chỉ nhánh thành công mới `SelectObject(hdcDest, hOld)`; nhánh lỗi vào `finally` gọi `DeleteObject(hBitmap)` khi bitmap vẫn được chọn vào `hdcDest` (DeleteObject thất bại). Cửa sổ thu nhỏ (rect 0x0) làm `new Bitmap(0, 0)` ở nhánh PrintWindow ném `ArgumentException`.
-- **Vị trí**: `TqkLibrary.WinApi/Extensions.Capture.cs:62-78`, `:29`.
-- **Vì sao**: rò GDI object khi chụp lỗi lặp lại. Sửa: luôn select lại `hOld` trong `finally` trước khi xoá; trả `null` khi width/height <= 0.
-- **Ngày ghi**: 2026-11-30.
-
 ### [Thấp] `MonitorHelper.GetLocationApp` lệch chỉ số màn hình khi một màn hình lỗi `GetMonitorInfo`/`GetDpiForMonitor`
 
 - **Vấn đề**: `GetMonitorsInfo` và `GetMonitorsScale` bỏ qua phần tử lỗi nên hai danh sách không còn cùng chỉ số với `monitors`; `Skip(screenIndex).First()` có thể ném. Không có màn hình nào thì chia cho 0.

@@ -22,6 +22,8 @@ namespace TqkLibrary.WinApi
             {
                 int width = windowRect.right - windowRect.left;
                 int height = windowRect.bottom - windowRect.top;
+                if (width <= 0 || height <= 0)// minimized window
+                    return null;
                 switch (type)
                 {
                     case CaptureType.PrintWindow:
@@ -64,15 +66,19 @@ namespace TqkLibrary.WinApi
                                 // bitblt over
                                 BOOL result = PInvoke.BitBlt(hdcDest, 0, 0, width, height, hdcSrc, 0, 0, ROP_CODE.SRCCOPY);
 
+                                // bo chon bitmap khoi DC truoc khi tao Image/xoa bitmap
+                                PInvoke.SelectObject(hdcDest, hOld);
+                                hOld = default;
+
                                 if (result)
                                 {
-                                    IntPtr obj = PInvoke.SelectObject(hdcDest, hOld);
                                     return Image.FromHbitmap(hBitmap);
                                 }
                                 else return null;
                             }
                             finally
                             {
+                                if (hOld != default) PInvoke.SelectObject(hdcDest, hOld);
                                 if (hBitmap != default) PInvoke.DeleteObject(hBitmap);
                                 if (hdcDest != default) PInvoke.DeleteDC(hdcDest);
                                 if (hdcSrc != default) PInvoke.ReleaseDC((HWND)intPtr, hdcSrc);
