@@ -215,7 +215,7 @@ namespace TqkLibrary.WinApi.Helpers
         /// </summary>
         internal SafeHandle GetProcessHandle(PROCESS_ACCESS_RIGHTS standardRight = PROCESS_ACCESS_RIGHTS.PROCESS_SYNCHRONIZE)
         {
-            return PInvoke.OpenProcess_SafeHandle(standardRight, true, ProcessId);
+            return PInvoke.OpenProcess_SafeHandle(standardRight, false, ProcessId);
         }
 
         /// <summary>

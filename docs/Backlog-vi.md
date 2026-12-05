@@ -23,13 +23,6 @@ Mục `[Cao]` xếp đầu. Xử lý xong mục nào thì xoá mục đó trong 
 - **Vì sao**: cần đổi API công khai (thêm tham số mô tả, tuỳ chọn ghi `HKCU\Software\Classes`), chờ user quyết.
 - **Ngày ghi**: 2026-11-30.
 
-### [Thấp] `GetProcessHandle` mở handle cho phép kế thừa
-
-- **Vấn đề**: `OpenProcess_SafeHandle(standardRight, true, ProcessId)` đặt `bInheritHandle = true`.
-- **Vị trí**: `TqkLibrary.WinApi/Helpers/ProcessHelper.cs:218`.
-- **Vì sao**: mọi process con khởi chạy trong lúc handle còn mở đều kế thừa nó, giữ process đích không giải phóng được. Không có lý do gì cần kế thừa ở đây; nên đặt `false`.
-- **Ngày ghi**: 2026-11-30.
-
 ### [Thấp] `HardWareId` không dispose object WMI và NRE khi thuộc tính null
 
 - **Vấn đề**: `ManagementObject`/`ManagementObjectSearcher`/`ManagementObjectCollection` không được dispose. `dsk["VolumeSerialNumber"].ToString()` và `mo["SerialNumber"].ToString()` ném `NullReferenceException` khi WMI trả null (máy ảo hay gặp `SerialNumber` null). Ổ `c:` cũng bị hardcode.
