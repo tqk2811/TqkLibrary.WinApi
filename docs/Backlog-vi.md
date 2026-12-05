@@ -23,13 +23,6 @@ Mục `[Cao]` xếp đầu. Xử lý xong mục nào thì xoá mục đó trong 
 - **Vì sao**: theo hợp đồng Active Scripting, host phải gọi `Close` để phá vòng tham chiếu; không gọi thì rò engine cùng các object .NET đã đưa vào `SetNamedItem`. Kèm theo đó, `IntPtr dispatch` lấy từ `GetScriptDispatch` không được `Marshal.Release` (`ScriptEngine.cs:628,645`) nên mỗi lần `Parse`/`Eval` rò thêm một tham chiếu COM.
 - **Ngày ghi**: 2026-11-30.
 
-### [Vừa] `WindowHelper.Title` dùng `SendMessage(WM_GETTEXT)` không timeout, treo nếu cửa sổ đích bị treo
-
-- **Vấn đề**: khi `GetWindowText` trả 0, code gửi `WM_GETTEXTLENGTH`/`WM_GETTEXT` bằng `SendMessage` đồng bộ tới cửa sổ có thể thuộc process khác. `ToString()` và `IsAltTabWindow`/`AllAltTabWindows` đều gọi `Title`.
-- **Vị trí**: `TqkLibrary.WinApi/Helpers/WindowHelper.cs:63-70`, `:268`, `:407`.
-- **Vì sao**: liệt kê cửa sổ (hoặc debugger hiện `ToString`) treo vô hạn khi gặp app "Not Responding". Sửa: `SendMessageTimeout` với `SMTO_ABORTIFHUNG` và timeout ngắn.
-- **Ngày ghi**: 2026-11-30.
-
 ### [Vừa] `RegisterSchemeUri.Register` ghi lệnh mở không có `"%1"` và không quote đường dẫn
 
 - **Vấn đề**: `shell\open\command` được đặt bằng đúng `exePath`, không có `"%1"` nên app không nhận URI; đường dẫn có dấu cách không được bọc nháy. Mô tả cũng là chuỗi mẫu `"URL: Foo Protocol"`.

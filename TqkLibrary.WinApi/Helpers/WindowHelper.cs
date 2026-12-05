@@ -19,6 +19,17 @@ namespace TqkLibrary.WinApi.Helpers
 
         internal HWND HWND { get; }
 
+        const uint SMTO_ABORTIFHUNG = 0x0002;
+        const uint SendMessageTimeoutMs = 1000;
+        [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW", SetLastError = true)]
+        static extern IntPtr SendMessageTimeoutNative(IntPtr hWnd, uint msg, UIntPtr wParam, IntPtr lParam, uint fuFlags, uint uTimeout, out UIntPtr lpdwResult);
+        nint SendMessageWithTimeout(uint msg, nuint wParam, nint lParam)
+        {
+            if (SendMessageTimeoutNative(WindowHandle, msg, wParam, lParam, SMTO_ABORTIFHUNG, SendMessageTimeoutMs, out UIntPtr result) == IntPtr.Zero)
+                return 0;
+            return (nint)(nuint)result;
+        }
+
         /// <summary>
         /// 
         /// </summary>
@@ -60,14 +71,15 @@ namespace TqkLibrary.WinApi.Helpers
 
                 //from control of another process
                 //https://stackoverflow.com/a/7740920/5034139
-                nint titleSize = SendMessage(PInvoke.WM_GETTEXTLENGTH, 0, 0);
+                // SendMessageTimeout + SMTO_ABORTIFHUNG: cua so dich bi treo thi khong treo theo
+                nint titleSize = SendMessageWithTimeout(PInvoke.WM_GETTEXTLENGTH, 0, 0);
                 if (titleSize > 0)
                 {
                     char[] text = new char[titleSize + 1];
                     nint finalLength = 0;
                     fixed (char* textPtr = text)
                     {
-                        finalLength = SendMessage(PInvoke.WM_GETTEXT, (nuint)text.Length, (IntPtr)textPtr);
+                        finalLength = SendMessageWithTimeout(PInvoke.WM_GETTEXT, (nuint)text.Length, (IntPtr)textPtr);
                         if (finalLength > 0)
                         {
                             return new string(text, 0, (int)finalLength);
