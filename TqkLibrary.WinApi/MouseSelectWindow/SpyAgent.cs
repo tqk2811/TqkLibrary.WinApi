@@ -56,8 +56,13 @@ namespace TqkLibrary.WinApi
 
 
         /// <summary>
-        /// 
+        /// Starts spying asynchronously by posting the setup work to the captured <see cref="SynchronizationContext"/>.
         /// </summary>
+        /// <remarks>
+        /// <see cref="MouseHook.SetupHook"/> may throw <see cref="System.ComponentModel.Win32Exception"/> inside the
+        /// posted callback. That exception is raised on the UI thread (it reaches the unhandled exception handler of
+        /// the context), so the caller of this method cannot catch it.
+        /// </remarks>
         public virtual void BeginSpying()
         {
             _synchronizationContext.Post((o) =>
