@@ -264,8 +264,7 @@ namespace TqkLibrary.WinApi.Helpers
         {
             get
             {
-                return System.Diagnostics.Process.GetProcesses()
-                    .Select(x => new ProcessHelper((uint)x.Id));
+                return ToHelpers(System.Diagnostics.Process.GetProcesses());
             }
         }
 
@@ -273,8 +272,17 @@ namespace TqkLibrary.WinApi.Helpers
         /// 
         /// </summary>
         public static IEnumerable<ProcessHelper> GetProcessesByName(string name)
-            => System.Diagnostics.Process.GetProcessesByName(name)
-                .Select(x => new ProcessHelper((uint)x.Id));
+            => ToHelpers(System.Diagnostics.Process.GetProcessesByName(name));
+
+        static List<ProcessHelper> ToHelpers(System.Diagnostics.Process[] processes)
+        {
+            List<ProcessHelper> result = new List<ProcessHelper>(processes.Length);
+            foreach (System.Diagnostics.Process process in processes)
+            {
+                using (process) result.Add(new ProcessHelper((uint)process.Id));
+            }
+            return result;
+        }
 
     }
 }

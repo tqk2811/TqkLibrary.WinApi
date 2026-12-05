@@ -65,13 +65,6 @@ Mục `[Cao]` xếp đầu. Xử lý xong mục nào thì xoá mục đó trong 
 - **Vì sao**: lấy info màn hình này với scale của màn hình khác. Sửa: trả cặp (info, scale) theo từng HMONITOR, scale lỗi thì mặc định 1.0.
 - **Ngày ghi**: 2026-11-30.
 
-### [Thấp] `ProcessHelper.AllProcesses`/`GetProcessesByName` không dispose `Process`
-
-- **Vấn đề**: `Process.GetProcesses()` trả các object giữ handle, chỉ lấy `Id` rồi bỏ, không `Dispose`.
-- **Vị trí**: `TqkLibrary.WinApi/Helpers/ProcessHelper.cs:263-277`.
-- **Vì sao**: rò handle tới khi GC finalize. Sửa: dispose từng `Process` sau khi lấy `Id`, hoặc dùng Toolhelp snapshot sẵn có.
-- **Ngày ghi**: 2026-11-30.
-
 ### [Thấp] WMI: `Query` không dispose `ManagementObject`, parse ngày giờ sai với múi giờ âm lẻ phút
 
 - **Vấn đề**: vòng `foreach (ManagementObject mo ...)` không dispose `mo`. Trong parse `DateTime`, offset âm không chẵn giờ (vd `-330`) cho `min = -30` nên chuỗi thành `-05:-30` và `TryParseExact` thất bại, thuộc tính để null.
